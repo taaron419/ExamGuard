@@ -2,6 +2,9 @@ const express = require("express");
 const cors = require("cors");
 
 const healthRoutes = require("./routes/healthRoutes");
+const authRoutes = require("./routes/authRoutes");
+const assessmentRoutes = require("./routes/assessmentRoutes");
+const studentRoutes = require("./routes/studentRoutes");
 const errorHandler = require("./middleware/errorHandler");
 const notFoundHandler = require("./middleware/notFoundHandler");
 
@@ -16,6 +19,9 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 
 app.use("/api", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/assessments", assessmentRoutes);
+app.use("/api/student", studentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

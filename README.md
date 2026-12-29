@@ -2,7 +2,23 @@
 
 ExamGuard is a web-based programming assessment platform for university computer science courses. It is intended to let lecturers create timed coding tests and automatically grade student submissions, while keeping untrusted code execution away from the web application and host system.
 
-> **Project status:** MVP planning and implementation. This README describes the intended design; it does not claim that the features or commands below are implemented yet.
+> **Project status:** API foundation, authentication, lecturer assessment management, and the student timed-attempt flow are implemented. The React client, queue, Docker execution worker, automated grading, and gradebook are not implemented yet.
+
+## Current Implementation
+
+The server currently provides:
+
+- Express application startup and MongoDB connection.
+- Health, authentication, lecturer, and student API routes.
+- JWT authentication and lecturer/student role authorization.
+- Lecturer-owned assessment, question, and test-case management.
+- Published-assessment discovery for students.
+- Server-calculated attempt windows and unique student/assessment attempts.
+- Student attempt readback with questions and public test cases only.
+- Per-question draft saving with ownership and expiry checks.
+- Centralized validation, 404 handling, and error responses.
+
+The API does not yet execute Python, run hidden test cases, calculate grades, or provide a browser client.
 
 ## MVP Goal
 
@@ -81,7 +97,7 @@ flowchart LR
 6. The worker stores bounded output and per-case outcomes, calculates the score, and marks the job complete.
 7. The student sees permitted feedback. The lecturer can view the gradebook and more detailed results according to their role.
 
-### Suggested backend layout
+### Implemented backend layout
 
 ```text
 server/
@@ -89,16 +105,32 @@ server/
     app.js
     server.js
     config/
+      database.js
     models/
+      User.js
+      Assessment.js
+      Question.js
+      TestCase.js
+      Attempt.js
     routes/
+      healthRoutes.js
+      authRoutes.js
+      assessmentRoutes.js
+      studentRoutes.js
     controllers/
-    services/
+      healthController.js
+      authController.js
+      assessmentController.js
+      studentController.js
     middleware/
-    validators/
-    jobs/
-      queues/
-      workers/
-    utils/
+      authenticate.js
+      authorize.js
+      validateRequest.js
+      asyncHandler.js
+      errorHandler.js
+      notFoundHandler.js
+  scripts/
+    seedUsers.js
 client/
   src/
     components/
@@ -200,13 +232,13 @@ docker --version
 docker info
 ```
 
-The repository is currently a README-only starting point, so there are no install or start commands yet. Once the application manifests are added, put the verified commands here, for example dependency installation, client/API/worker startup, and test execution. Do not treat example route names or configuration keys in this document as implemented until the corresponding code exists.
+The server foundation is now present under `server/`. See [server/README.md](server/README.md) for the current WSL setup commands and Postman health check. Client, worker, and database containers have not been added until their MVP sequence steps are implemented.
 
 ## Testing
 
 ### Postman
 
-Use a Postman collection with a local environment containing a base URL and test-user credentials. Keep secrets in the local environment, not in an exported collection.
+Use a Postman collection with a local environment containing the fixed base URL `http://localhost:3000/api` and test-user credentials. Keep secrets in the local environment, not in an exported collection.
 
 Cover at least these flows:
 
