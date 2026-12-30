@@ -26,8 +26,15 @@ const login = async (req, res, next) => {
       { expiresIn: process.env.JWT_EXPIRES_IN || "8h" },
     );
 
+    res.cookie("examguard_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "strict" : "lax",
+      maxAge: 8 * 60 * 60 * 1000,
+      path: "/",
+    });
+
     return res.status(200).json({
-      token,
       user: {
         id: user.id,
         name: user.name,
@@ -44,4 +51,15 @@ const getCurrentUser = (req, res) => {
   res.status(200).json({ user: req.user });
 };
 
-module.exports = { login, getCurrentUser };
+const logout = (req, res) => {
+  res.clearCookie("examguard_token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "strict" : "lax",
+    path: "/",
+  });
+
+  res.status(200).json({ message: "Logged out" });
+};
+
+module.exports = { login, getCurrentUser, logout };

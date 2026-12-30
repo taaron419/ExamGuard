@@ -73,6 +73,30 @@ const deleteAssessment = async (req, res) => {
   res.status(204).send();
 };
 
+const publishAssessment = async (req, res) => {
+  const assessment = await findOwnedAssessment(
+    req.params.assessmentId,
+    req.user.sub,
+  );
+
+  assessment.status = "published";
+  await assessment.save();
+
+  res.status(200).json({ assessment });
+};
+
+const unpublishAssessment = async (req, res) => {
+  const assessment = await findOwnedAssessment(
+    req.params.assessmentId,
+    req.user.sub,
+  );
+
+  assessment.status = "draft";
+  await assessment.save();
+
+  res.status(200).json({ assessment });
+};
+
 const createQuestion = async (req, res) => {
   await findOwnedAssessment(req.params.assessmentId, req.user.sub);
 
@@ -142,7 +166,11 @@ const deleteQuestion = async (req, res) => {
   res.status(204).send();
 };
 
-const createTestCase = async (req, res) => {
+const findOwnedQuestion = async (req) => {
+  const assessment = await findOwnedAssessment(
+    req.params.assessmentId,
+    req.user.sub,
+  );
   const question = await Question.findById(req.params.questionId);
 
   if (!question) {
@@ -152,10 +180,29 @@ const createTestCase = async (req, res) => {
     throw error;
   }
 
-  await findOwnedAssessment(question.assessment, req.user.sub);
+  if (question.assessment.toString() !== assessment.id) {
+    const error = new Error("Question does not belong to this assessment");
+    error.status = 404;
+    error.code = "QUESTION_NOT_FOUND";
+    throw error;
+  }
+
+  return question;
+};
+
+const createTestCase = async (req, res) => {
+  const question = await findOwnedQuestion(req);
+  const isHidden =
+    typeof req.body.isHidden === "boolean"
+      ? req.body.isHidden
+      : req.body.visibility === "hidden";
 
   const testCase = await TestCase.create({
-    ...req.body,
+    input: req.body.input || "",
+    expectedOutput: req.body.expectedOutput,
+    isHidden,
+    visibility: isHidden ? "hidden" : "public",
+    points: req.body.points,
     question: question.id,
   });
 
@@ -163,17 +210,7 @@ const createTestCase = async (req, res) => {
 };
 
 const listTestCases = async (req, res) => {
-  const question = await Question.findById(req.params.questionId);
-
-  if (!question) {
-    const error = new Error("Question not found");
-    error.status = 404;
-    error.code = "QUESTION_NOT_FOUND";
-    throw error;
-  }
-
-  await findOwnedAssessment(question.assessment, req.user.sub);
-
+  const question = await findOwnedQuestion(req);
   const testCases = await TestCase.find({ question: question.id }).sort({
     createdAt: 1,
   });
@@ -190,16 +227,7 @@ const findOwnedTestCase = async (req) => {
     throw error;
   }
 
-  const question = await Question.findById(req.params.questionId);
-
-  if (!question) {
-    const error = new Error("Question not found");
-    error.status = 404;
-    error.code = "QUESTION_NOT_FOUND";
-    throw error;
-  }
-
-  await findOwnedAssessment(question.assessment, req.user.sub);
+  const question = await findOwnedQuestion(req);
 
   if (testCase.question.toString() !== question.id) {
     const error = new Error("Test case does not belong to this question");
@@ -213,7 +241,15 @@ const findOwnedTestCase = async (req) => {
 
 const updateTestCase = async (req, res) => {
   const testCase = await findOwnedTestCase(req);
-  Object.assign(testCase, req.body);
+  const updates = { ...req.body };
+
+  if (typeof updates.isHidden === "boolean") {
+    updates.visibility = updates.isHidden ? "hidden" : "public";
+  } else if (updates.visibility) {
+    updates.isHidden = updates.visibility === "hidden";
+  }
+
+  Object.assign(testCase, updates);
   await testCase.save();
   res.status(200).json({ testCase });
 };
@@ -230,6 +266,8 @@ module.exports = {
   getAssessment,
   updateAssessment,
   deleteAssessment,
+  publishAssessment,
+  unpublishAssessment,
   createQuestion,
   listQuestions,
   updateQuestion,

@@ -69,52 +69,46 @@ Expected response:
 
 ## Postman setup
 
-Use these fixed local URLs and Postman variables:
+Use the fixed API base `http://localhost:3000/api`. Authentication uses an HTTP-only cookie named `examguard_token`.
 
-- API base: `http://localhost:3000/api`
-- `lecturerToken`: saved from the lecturer login response
-- `studentToken`: saved from the student login response
+1. Enable Postman cookie handling for `localhost`.
+2. Send `POST http://localhost:3000/api/auth/login`.
+3. Postman stores the returned `Set-Cookie` value in its cookie jar.
+4. Subsequent requests automatically send the cookie.
+5. Do not read or manually send the JWT in an `Authorization` header.
 
-Do not change the host or port. Run `POST http://localhost:3000/api/auth/login` and save the returned `token` into `lecturerToken` or `studentToken`. Send authenticated requests with:
-
-```text
-Authorization: Bearer {{lecturerToken}}
-```
-
-or:
-
-```text
-Authorization: Bearer {{studentToken}}
-```
+The cookie is `HttpOnly`, uses `SameSite=Lax` in development, and is `Secure` in production. `POST http://localhost:3000/api/auth/logout` clears it.
 
 ## Implemented endpoints
 
 These endpoints are registered in the current Express application. The listed route is relative to `http://localhost:3000/api`.
 
-| Method   | Full local URL                                                                       | Access          | Purpose                                                       |
-| -------- | ------------------------------------------------------------------------------------ | --------------- | ------------------------------------------------------------- |
-| `GET`    | `http://localhost:3000/api/health`                                                   | Public          | Confirm API process is running.                               |
-| `POST`   | `http://localhost:3000/api/auth/login`                                               | Public          | Authenticate a seeded lecturer or student and receive JWT.    |
-| `GET`    | `http://localhost:3000/api/auth/me`                                                  | Authenticated   | Return JWT claims for the current user.                       |
-| `GET`    | `http://localhost:3000/api/assessments`                                              | Lecturer        | List assessments owned by the lecturer.                       |
-| `POST`   | `http://localhost:3000/api/assessments`                                              | Lecturer        | Create an assessment.                                         |
-| `GET`    | `http://localhost:3000/api/assessments/:assessmentId`                                | Lecturer, owner | Read an assessment and its questions.                         |
-| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId`                                | Lecturer, owner | Update an assessment.                                         |
-| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId`                                | Lecturer, owner | Delete an assessment, its questions, and test cases.          |
-| `POST`   | `http://localhost:3000/api/assessments/:assessmentId/questions`                      | Lecturer, owner | Create a Python question.                                     |
-| `GET`    | `http://localhost:3000/api/assessments/:assessmentId/questions`                      | Lecturer, owner | List questions for an owned assessment.                       |
-| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`          | Lecturer, owner | Partially update a question.                                  |
-| `PUT`    | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`          | Lecturer, owner | Update a question with the same supported fields.             |
-| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`          | Lecturer, owner | Delete a question and all of its test cases.                  |
-| `POST`   | `http://localhost:3000/api/assessments/questions/:questionId/test-cases`             | Lecturer, owner | Create a public or hidden test case.                          |
-| `GET`    | `http://localhost:3000/api/assessments/questions/:questionId/test-cases`             | Lecturer, owner | List all test cases for an owned question.                    |
-| `PATCH`  | `http://localhost:3000/api/assessments/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Partially update a test case.                                 |
-| `PUT`    | `http://localhost:3000/api/assessments/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Update a test case with the same supported fields.            |
-| `DELETE` | `http://localhost:3000/api/assessments/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Delete a test case.                                           |
-| `GET`    | `http://localhost:3000/api/student/assessments`                                      | Student         | List currently available published assessments.               |
-| `POST`   | `http://localhost:3000/api/student/assessments/:assessmentId/attempts`               | Student         | Start or resume a timed attempt.                              |
-| `GET`    | `http://localhost:3000/api/student/attempts/:attemptId`                              | Student, owner  | Read attempt, questions, starter code, and public test cases. |
-| `PUT`    | `http://localhost:3000/api/student/attempts/:attemptId/drafts/:questionId`           | Student, owner  | Save or update code for one question.                         |
+| Method   | Full local URL                                                                                     | Access          | Purpose                                                       |
+| -------- | -------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
+| `GET`    | `http://localhost:3000/api/health`                                                                 | Public          | Confirm API process is running.                               |
+| `POST`   | `http://localhost:3000/api/auth/login`                                                             | Public          | Authenticate a seeded lecturer or student and receive JWT.    |
+| `GET`    | `http://localhost:3000/api/auth/me`                                                                | Authenticated   | Return JWT claims for the current user.                       |
+| `GET`    | `http://localhost:3000/api/assessments`                                                            | Lecturer        | List assessments owned by the lecturer.                       |
+| `POST`   | `http://localhost:3000/api/assessments`                                                            | Lecturer        | Create an assessment.                                         |
+| `GET`    | `http://localhost:3000/api/assessments/:assessmentId`                                              | Lecturer, owner | Read an assessment and its questions.                         |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId`                                              | Lecturer, owner | Update an assessment.                                         |
+| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId`                                              | Lecturer, owner | Delete an assessment, its questions, and test cases.          |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/publish`                                      | Lecturer, owner | Publish an assessment.                                        |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/unpublish`                                    | Lecturer, owner | Return an assessment to draft status.                         |
+| `POST`   | `http://localhost:3000/api/assessments/:assessmentId/questions`                                    | Lecturer, owner | Create a Python question.                                     |
+| `GET`    | `http://localhost:3000/api/assessments/:assessmentId/questions`                                    | Lecturer, owner | List questions for an owned assessment.                       |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`                        | Lecturer, owner | Partially update a question.                                  |
+| `PUT`    | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`                        | Lecturer, owner | Update a question with the same supported fields.             |
+| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`                        | Lecturer, owner | Delete a question and all of its test cases.                  |
+| `POST`   | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId/test-cases`             | Lecturer, owner | Create a test case with a MongoDB-generated `_id`.            |
+| `GET`    | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId/test-cases`             | Lecturer, owner | List test cases with `_id` values.                            |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Partially update a test case.                                 |
+| `PUT`    | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Update a test case with the same supported fields.            |
+| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Delete a test case.                                           |
+| `GET`    | `http://localhost:3000/api/student/assessments`                                                    | Student         | List currently available published assessments.               |
+| `POST`   | `http://localhost:3000/api/student/assessments/:assessmentId/attempts`                             | Student         | Start or resume a timed attempt.                              |
+| `GET`    | `http://localhost:3000/api/student/attempts/:attemptId`                                            | Student, owner  | Read attempt, questions, starter code, and public test cases. |
+| `PUT`    | `http://localhost:3000/api/student/attempts/:attemptId/drafts/:questionId`                         | Student, owner  | Save or update code for one question.                         |
 
 `POST /auth/login` request:
 
@@ -125,7 +119,7 @@ These endpoints are registered in the current Express application. The listed ro
 }
 ```
 
-Use the returned JWT in authenticated requests. A valid token does not grant another role's access.
+The login response no longer returns or requires a bearer token. The HTTP-only cookie authenticates subsequent requests, and a valid cookie does not grant another role's access.
 
 ### Lecturer assessment flow
 
@@ -133,9 +127,9 @@ Use the returned JWT in authenticated requests. A valid token does not grant ano
 2. Save `_id` from the response as `assessmentId`.
 3. `POST /assessments/:assessmentId/questions` creates a Python question.
 4. Save `_id` from the question response as `questionId`.
-5. `POST /assessments/questions/:questionId/test-cases` creates public and hidden cases.
+5. `POST /assessments/:assessmentId/questions/:questionId/test-cases` creates public or hidden cases.
 6. `GET /assessments/:assessmentId` reads the assessment and questions.
-7. `GET /assessments/questions/:questionId/test-cases` lists all cases to the lecturer.
+7. `GET /assessments/:assessmentId/questions/:questionId/test-cases` lists all cases to the lecturer.
 
 Example assessment body:
 
@@ -169,12 +163,30 @@ Example test-case body:
 {
   "input": "2 3\n",
   "expectedOutput": "5",
-  "visibility": "public",
+  "isHidden": false,
   "points": 5
 }
 ```
 
 Do not use the seed lecturer password in shared or production environments.
+
+### Test-case IDs and hidden status
+
+Test cases are stored in the separate `TestCase` collection. Mongoose creates `_id` automatically as a MongoDB `ObjectId` when `TestCase.create(...)` receives a new test case. The lecturer does not supply or create this ID.
+
+Create responses, list responses, and update responses include `_id`. The frontend should save that value and use it in PATCH, PUT, or DELETE requests. `isHidden: true` marks a test case as hidden; `isHidden: false` marks it as public. The legacy `visibility` field remains synchronized for compatibility with existing records.
+
+The lecturer should publish an assessment after its questions and test cases are ready:
+
+```http
+PATCH http://localhost:3000/api/assessments/:assessmentId/publish
+```
+
+To return it to draft status:
+
+```http
+PATCH http://localhost:3000/api/assessments/:assessmentId/unpublish
+```
 
 An assessment can contain multiple questions. Repeat `POST /assessments/:assessmentId/questions` with a different question `order` value to create another question. The question `order` must be unique within the assessment.
 
@@ -182,7 +194,6 @@ To update an existing question, use either:
 
 ```http
 PATCH http://localhost:3000/api/assessments/:assessmentId/questions/:questionId
-Authorization: Bearer {{lecturerToken}}
 Content-Type: application/json
 
 {
@@ -199,7 +210,6 @@ Create a lecturer assessment with `status: "published"`, and choose `startsAt`/`
 
 Postman variables:
 
-- `studentToken`: saved from the student login response
 - `assessmentId`: saved from the available-assessment response
 - `attemptId`: saved from the start/resume-attempt response
 - `questionId`: saved from the attempt response
@@ -216,13 +226,12 @@ Content-Type: application/json
 }
 ```
 
-Save `token` to `studentToken`.
+The login response sets `examguard_token` in Postman's HTTP-only cookie jar. Do not save or send a bearer token.
 
 #### 2. List available assessments
 
 ```http
 GET http://localhost:3000/api/student/assessments
-Authorization: Bearer {{studentToken}}
 ```
 
 The response has this shape:
@@ -248,7 +257,6 @@ Save an assessment `_id` to `assessmentId`.
 
 ```http
 POST http://localhost:3000/api/student/assessments/{{assessmentId}}/attempts
-Authorization: Bearer {{studentToken}}
 ```
 
 A new attempt returns `201` and `resumed: false`. A later call for the same assessment returns `200` and `resumed: true` while the attempt is active.
@@ -266,7 +274,6 @@ The server calculates both values and rejects a client-provided attempt time.
 
 ```http
 GET http://localhost:3000/api/student/attempts/{{attemptId}}
-Authorization: Bearer {{studentToken}}
 ```
 
 This returns `attempt` and `questions`. Each question includes its starter code and public test cases. Save a question `_id` to `questionId`.
@@ -277,7 +284,6 @@ Hidden test inputs and expected outputs are not returned.
 
 ```http
 PUT http://localhost:3000/api/student/attempts/{{attemptId}}/drafts/{{questionId}}
-Authorization: Bearer {{studentToken}}
 Content-Type: application/json
 
 {
@@ -294,7 +300,9 @@ The server rejects saving when:
 - the question does not belong to the attempt's assessment;
 - the code exceeds 50,000 characters.
 
-The attempt response and draft endpoints do not submit code for execution. Submission queue, public-run execution, hidden-test execution, and grading are not implemented yet.
+The attempt response and draft endpoints do not submit code for execution. Submission queue, public-run execution, hidden-test execution, grading, and gradebook endpoints are not implemented yet.
+
+Python execution must not be placed directly in the Express process. The safest integration is a separate Linux worker that receives a bounded submission job through Redis/BullMQ, creates a fresh Docker container, runs one language-specific runner as a non-root user, disables networking, applies read-only filesystem and CPU/memory/process/output/time limits, captures bounded output, destroys the container, and persists the result. The Docker daemon/control API must remain inside the worker boundary and must never be exposed to student code or the browser.
 
 ## Not implemented endpoints
 

@@ -1,10 +1,9 @@
 const jwt = require("jsonwebtoken");
 
 const authenticate = (req, res, next) => {
-  const authorization = req.get("authorization") || "";
-  const [scheme, token] = authorization.split(" ");
+  const token = req.cookies && req.cookies.examguard_token;
 
-  if (scheme !== "Bearer" || !token) {
+  if (!token) {
     return res.status(401).json({
       error: { code: "UNAUTHENTICATED", message: "Authentication required" },
     });

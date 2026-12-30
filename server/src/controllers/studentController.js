@@ -107,14 +107,14 @@ const getAttempt = async (req, res) => {
 
   const publicCasesByQuestion = await TestCase.find({
     question: { $in: questions.map((question) => question.id) },
-    visibility: "public",
+    $or: [{ isHidden: false }, { visibility: "public" }],
   }).sort({ createdAt: 1 });
 
   const publicCases = publicCasesByQuestion.reduce((grouped, testCase) => {
     const key = testCase.question.toString();
     grouped[key] = grouped[key] || [];
     grouped[key].push({
-      id: testCase.id,
+      _id: testCase.id,
       input: testCase.input,
       expectedOutput: testCase.expectedOutput,
       points: testCase.points,
