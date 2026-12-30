@@ -302,6 +302,29 @@ The server rejects saving when:
 
 The attempt response and draft endpoints do not submit code for execution. Submission queue, public-run execution, hidden-test execution, grading, and gradebook endpoints are not implemented yet.
 
+## Postman import and run order
+
+Import both files from the project root in Postman:
+
+1. `ExamGuard.postman_collection.json`
+2. `ExamGuard.postman_environment.json`
+
+Select **ExamGuard Local** in Postman's environment selector. Replace the four credential placeholders with the development lecturer/student credentials from the server `.env` file. Do not commit real credentials.
+
+Enable Postman's cookie jar for `localhost:3000`. The login requests set the HTTP-only `examguard_token` cookie; Postman sends it automatically on later requests. Do not add an `Authorization: Bearer` header or save the JWT as a variable.
+
+Run requests in this order:
+
+1. Authentication: lecturer login, then current-user check.
+2. Lecturer Assessments: create assessment, get/update/publish as needed.
+3. Questions: create question, capture `questionId`, then list/update as needed.
+4. Test Cases: create public/hidden test cases, capture `testCaseId`, then list/update/delete as needed.
+5. Authentication: login as student before using student requests.
+6. Student Examinations: list available assessments, start/resume attempt, get attempt, save a draft.
+7. Authentication: logout when finished.
+
+The collection's **Results** folder is intentionally empty because submission, execution, grading, result, and gradebook endpoints are not implemented in the current backend.
+
 Python execution must not be placed directly in the Express process. The safest integration is a separate Linux worker that receives a bounded submission job through Redis/BullMQ, creates a fresh Docker container, runs one language-specific runner as a non-root user, disables networking, applies read-only filesystem and CPU/memory/process/output/time limits, captures bounded output, destroys the container, and persists the result. The Docker daemon/control API must remain inside the worker boundary and must never be exposed to student code or the browser.
 
 ## Not implemented endpoints
