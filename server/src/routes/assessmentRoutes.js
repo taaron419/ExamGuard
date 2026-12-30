@@ -103,6 +103,13 @@ router.put(
   asyncHandler(assessmentController.updateQuestion),
 );
 
+router.delete(
+  "/:assessmentId/questions/:questionId",
+  [param("assessmentId").isMongoId(), param("questionId").isMongoId()],
+  validateRequest,
+  asyncHandler(assessmentController.deleteQuestion),
+);
+
 router.post(
   "/questions/:questionId/test-cases",
   [
@@ -121,6 +128,36 @@ router.get(
   [param("questionId").isMongoId()],
   validateRequest,
   asyncHandler(assessmentController.listTestCases),
+);
+
+const testCaseUpdateValidation = [
+  param("questionId").isMongoId(),
+  param("testCaseId").isMongoId(),
+  body("input").optional().isString().isLength({ max: 100000 }),
+  body("expectedOutput").optional().isString().isLength({ max: 100000 }),
+  body("visibility").optional().isIn(["public", "hidden"]),
+  body("points").optional().isInt({ min: 1, max: 1000 }),
+];
+
+router.patch(
+  "/questions/:questionId/test-cases/:testCaseId",
+  testCaseUpdateValidation,
+  validateRequest,
+  asyncHandler(assessmentController.updateTestCase),
+);
+
+router.put(
+  "/questions/:questionId/test-cases/:testCaseId",
+  testCaseUpdateValidation,
+  validateRequest,
+  asyncHandler(assessmentController.updateTestCase),
+);
+
+router.delete(
+  "/questions/:questionId/test-cases/:testCaseId",
+  [param("questionId").isMongoId(), param("testCaseId").isMongoId()],
+  validateRequest,
+  asyncHandler(assessmentController.deleteTestCase),
 );
 
 module.exports = router;

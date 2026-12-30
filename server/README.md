@@ -91,26 +91,30 @@ Authorization: Bearer {{studentToken}}
 
 These endpoints are registered in the current Express application. The listed route is relative to `http://localhost:3000/api`.
 
-| Method   | Full local URL                                                              | Access          | Purpose                                                       |
-| -------- | --------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
-| `GET`    | `http://localhost:3000/api/health`                                          | Public          | Confirm API process is running.                               |
-| `POST`   | `http://localhost:3000/api/auth/login`                                      | Public          | Authenticate a seeded lecturer or student and receive JWT.    |
-| `GET`    | `http://localhost:3000/api/auth/me`                                         | Authenticated   | Return JWT claims for the current user.                       |
-| `GET`    | `http://localhost:3000/api/assessments`                                     | Lecturer        | List assessments owned by the lecturer.                       |
-| `POST`   | `http://localhost:3000/api/assessments`                                     | Lecturer        | Create an assessment.                                         |
-| `GET`    | `http://localhost:3000/api/assessments/:assessmentId`                       | Lecturer, owner | Read an assessment and its questions.                         |
-| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId`                       | Lecturer, owner | Update an assessment.                                         |
-| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId`                       | Lecturer, owner | Delete an assessment, its questions, and test cases.          |
-| `POST`   | `http://localhost:3000/api/assessments/:assessmentId/questions`             | Lecturer, owner | Create a Python question.                                     |
-| `GET`    | `http://localhost:3000/api/assessments/:assessmentId/questions`             | Lecturer, owner | List questions for an owned assessment.                       |
-| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId` | Lecturer, owner | Partially update a question.                                  |
-| `PUT`    | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId` | Lecturer, owner | Update a question with the same supported fields.             |
-| `POST`   | `http://localhost:3000/api/assessments/questions/:questionId/test-cases`    | Lecturer, owner | Create a public or hidden test case.                          |
-| `GET`    | `http://localhost:3000/api/assessments/questions/:questionId/test-cases`    | Lecturer, owner | List all test cases for an owned question.                    |
-| `GET`    | `http://localhost:3000/api/student/assessments`                             | Student         | List currently available published assessments.               |
-| `POST`   | `http://localhost:3000/api/student/assessments/:assessmentId/attempts`      | Student         | Start or resume a timed attempt.                              |
-| `GET`    | `http://localhost:3000/api/student/attempts/:attemptId`                     | Student, owner  | Read attempt, questions, starter code, and public test cases. |
-| `PUT`    | `http://localhost:3000/api/student/attempts/:attemptId/drafts/:questionId`  | Student, owner  | Save or update code for one question.                         |
+| Method   | Full local URL                                                                       | Access          | Purpose                                                       |
+| -------- | ------------------------------------------------------------------------------------ | --------------- | ------------------------------------------------------------- |
+| `GET`    | `http://localhost:3000/api/health`                                                   | Public          | Confirm API process is running.                               |
+| `POST`   | `http://localhost:3000/api/auth/login`                                               | Public          | Authenticate a seeded lecturer or student and receive JWT.    |
+| `GET`    | `http://localhost:3000/api/auth/me`                                                  | Authenticated   | Return JWT claims for the current user.                       |
+| `GET`    | `http://localhost:3000/api/assessments`                                              | Lecturer        | List assessments owned by the lecturer.                       |
+| `POST`   | `http://localhost:3000/api/assessments`                                              | Lecturer        | Create an assessment.                                         |
+| `GET`    | `http://localhost:3000/api/assessments/:assessmentId`                                | Lecturer, owner | Read an assessment and its questions.                         |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId`                                | Lecturer, owner | Update an assessment.                                         |
+| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId`                                | Lecturer, owner | Delete an assessment, its questions, and test cases.          |
+| `POST`   | `http://localhost:3000/api/assessments/:assessmentId/questions`                      | Lecturer, owner | Create a Python question.                                     |
+| `GET`    | `http://localhost:3000/api/assessments/:assessmentId/questions`                      | Lecturer, owner | List questions for an owned assessment.                       |
+| `PATCH`  | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`          | Lecturer, owner | Partially update a question.                                  |
+| `PUT`    | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`          | Lecturer, owner | Update a question with the same supported fields.             |
+| `DELETE` | `http://localhost:3000/api/assessments/:assessmentId/questions/:questionId`          | Lecturer, owner | Delete a question and all of its test cases.                  |
+| `POST`   | `http://localhost:3000/api/assessments/questions/:questionId/test-cases`             | Lecturer, owner | Create a public or hidden test case.                          |
+| `GET`    | `http://localhost:3000/api/assessments/questions/:questionId/test-cases`             | Lecturer, owner | List all test cases for an owned question.                    |
+| `PATCH`  | `http://localhost:3000/api/assessments/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Partially update a test case.                                 |
+| `PUT`    | `http://localhost:3000/api/assessments/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Update a test case with the same supported fields.            |
+| `DELETE` | `http://localhost:3000/api/assessments/questions/:questionId/test-cases/:testCaseId` | Lecturer, owner | Delete a test case.                                           |
+| `GET`    | `http://localhost:3000/api/student/assessments`                                      | Student         | List currently available published assessments.               |
+| `POST`   | `http://localhost:3000/api/student/assessments/:assessmentId/attempts`               | Student         | Start or resume a timed attempt.                              |
+| `GET`    | `http://localhost:3000/api/student/attempts/:attemptId`                              | Student, owner  | Read attempt, questions, starter code, and public test cases. |
+| `PUT`    | `http://localhost:3000/api/student/attempts/:attemptId/drafts/:questionId`           | Student, owner  | Save or update code for one question.                         |
 
 `POST /auth/login` request:
 

@@ -117,6 +117,31 @@ const updateQuestion = async (req, res) => {
   res.status(200).json({ question });
 };
 
+const deleteQuestion = async (req, res) => {
+  const question = await Question.findById(req.params.questionId);
+
+  if (!question) {
+    const error = new Error("Question not found");
+    error.status = 404;
+    error.code = "QUESTION_NOT_FOUND";
+    throw error;
+  }
+
+  await findOwnedAssessment(question.assessment, req.user.sub);
+
+  if (question.assessment.toString() !== req.params.assessmentId) {
+    const error = new Error("Question does not belong to this assessment");
+    error.status = 404;
+    error.code = "QUESTION_NOT_FOUND";
+    throw error;
+  }
+
+  await TestCase.deleteMany({ question: question.id });
+  await question.deleteOne();
+
+  res.status(204).send();
+};
+
 const createTestCase = async (req, res) => {
   const question = await Question.findById(req.params.questionId);
 
@@ -155,6 +180,50 @@ const listTestCases = async (req, res) => {
   res.status(200).json({ testCases });
 };
 
+const findOwnedTestCase = async (req) => {
+  const testCase = await TestCase.findById(req.params.testCaseId);
+
+  if (!testCase) {
+    const error = new Error("Test case not found");
+    error.status = 404;
+    error.code = "TEST_CASE_NOT_FOUND";
+    throw error;
+  }
+
+  const question = await Question.findById(req.params.questionId);
+
+  if (!question) {
+    const error = new Error("Question not found");
+    error.status = 404;
+    error.code = "QUESTION_NOT_FOUND";
+    throw error;
+  }
+
+  await findOwnedAssessment(question.assessment, req.user.sub);
+
+  if (testCase.question.toString() !== question.id) {
+    const error = new Error("Test case does not belong to this question");
+    error.status = 404;
+    error.code = "TEST_CASE_NOT_FOUND";
+    throw error;
+  }
+
+  return testCase;
+};
+
+const updateTestCase = async (req, res) => {
+  const testCase = await findOwnedTestCase(req);
+  Object.assign(testCase, req.body);
+  await testCase.save();
+  res.status(200).json({ testCase });
+};
+
+const deleteTestCase = async (req, res) => {
+  const testCase = await findOwnedTestCase(req);
+  await testCase.deleteOne();
+  res.status(204).send();
+};
+
 module.exports = {
   listAssessments,
   createAssessment,
@@ -164,6 +233,9 @@ module.exports = {
   createQuestion,
   listQuestions,
   updateQuestion,
+  deleteQuestion,
   createTestCase,
   listTestCases,
+  updateTestCase,
+  deleteTestCase,
 };
