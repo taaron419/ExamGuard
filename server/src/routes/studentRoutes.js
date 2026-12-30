@@ -5,25 +5,29 @@ const studentController = require("../controllers/studentController");
 const authenticate = require("../middleware/authenticate");
 const authorize = require("../middleware/authorize");
 const validateRequest = require("../middleware/validateRequest");
+const asyncHandler = require("../middleware/asyncHandler");
 
 const router = express.Router();
 
 router.use(authenticate, authorize("student"));
 
-router.get("/assessments", studentController.listAvailableAssessments);
+router.get(
+  "/assessments",
+  asyncHandler(studentController.listAvailableAssessments),
+);
 
 router.post(
   "/assessments/:assessmentId/attempts",
   [param("assessmentId").isMongoId()],
   validateRequest,
-  studentController.startAttempt,
+  asyncHandler(studentController.startAttempt),
 );
 
 router.get(
   "/attempts/:attemptId",
   [param("attemptId").isMongoId()],
   validateRequest,
-  studentController.getAttempt,
+  asyncHandler(studentController.getAttempt),
 );
 
 router.put(
@@ -34,7 +38,7 @@ router.put(
     body("code").isString().isLength({ max: 50000 }),
   ],
   validateRequest,
-  studentController.saveDraft,
+  asyncHandler(studentController.saveDraft),
 );
 
 module.exports = router;

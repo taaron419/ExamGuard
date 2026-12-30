@@ -5,12 +5,13 @@ const assessmentController = require("../controllers/assessmentController");
 const authenticate = require("../middleware/authenticate");
 const authorize = require("../middleware/authorize");
 const validateRequest = require("../middleware/validateRequest");
+const asyncHandler = require("../middleware/asyncHandler");
 
 const router = express.Router();
 
 router.use(authenticate, authorize("lecturer"));
 
-router.get("/", assessmentController.listAssessments);
+router.get("/", asyncHandler(assessmentController.listAssessments));
 
 router.post(
   "/",
@@ -23,14 +24,14 @@ router.post(
     body("status").optional().isIn(["draft", "published", "closed"]),
   ],
   validateRequest,
-  assessmentController.createAssessment,
+  asyncHandler(assessmentController.createAssessment),
 );
 
 router.get(
   "/:assessmentId",
   [param("assessmentId").isMongoId()],
   validateRequest,
-  assessmentController.getAssessment,
+  asyncHandler(assessmentController.getAssessment),
 );
 
 router.patch(
@@ -45,14 +46,14 @@ router.patch(
     body("status").optional().isIn(["draft", "published", "closed"]),
   ],
   validateRequest,
-  assessmentController.updateAssessment,
+  asyncHandler(assessmentController.updateAssessment),
 );
 
 router.delete(
   "/:assessmentId",
   [param("assessmentId").isMongoId()],
   validateRequest,
-  assessmentController.deleteAssessment,
+  asyncHandler(assessmentController.deleteAssessment),
 );
 
 router.post(
@@ -67,14 +68,39 @@ router.post(
     body("order").isInt({ min: 1 }),
   ],
   validateRequest,
-  assessmentController.createQuestion,
+  asyncHandler(assessmentController.createQuestion),
 );
 
 router.get(
   "/:assessmentId/questions",
   [param("assessmentId").isMongoId()],
   validateRequest,
-  assessmentController.listQuestions,
+  asyncHandler(assessmentController.listQuestions),
+);
+
+const questionUpdateValidation = [
+  param("assessmentId").isMongoId(),
+  param("questionId").isMongoId(),
+  body("title").optional().trim().isLength({ min: 3, max: 150 }),
+  body("prompt").optional().trim().isLength({ min: 1, max: 20000 }),
+  body("language").optional().equals("python"),
+  body("points").optional().isInt({ min: 1, max: 1000 }),
+  body("starterCode").optional().isString().isLength({ max: 50000 }),
+  body("order").optional().isInt({ min: 1 }),
+];
+
+router.patch(
+  "/:assessmentId/questions/:questionId",
+  questionUpdateValidation,
+  validateRequest,
+  asyncHandler(assessmentController.updateQuestion),
+);
+
+router.put(
+  "/:assessmentId/questions/:questionId",
+  questionUpdateValidation,
+  validateRequest,
+  asyncHandler(assessmentController.updateQuestion),
 );
 
 router.post(
@@ -87,14 +113,14 @@ router.post(
     body("points").isInt({ min: 1, max: 1000 }),
   ],
   validateRequest,
-  assessmentController.createTestCase,
+  asyncHandler(assessmentController.createTestCase),
 );
 
 router.get(
   "/questions/:questionId/test-cases",
   [param("questionId").isMongoId()],
   validateRequest,
-  assessmentController.listTestCases,
+  asyncHandler(assessmentController.listTestCases),
 );
 
 module.exports = router;

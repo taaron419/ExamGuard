@@ -92,6 +92,31 @@ const listQuestions = async (req, res) => {
   res.status(200).json({ questions });
 };
 
+const updateQuestion = async (req, res) => {
+  const question = await Question.findById(req.params.questionId);
+
+  if (!question) {
+    const error = new Error("Question not found");
+    error.status = 404;
+    error.code = "QUESTION_NOT_FOUND";
+    throw error;
+  }
+
+  await findOwnedAssessment(question.assessment, req.user.sub);
+
+  if (question.assessment.toString() !== req.params.assessmentId) {
+    const error = new Error("Question does not belong to this assessment");
+    error.status = 404;
+    error.code = "QUESTION_NOT_FOUND";
+    throw error;
+  }
+
+  Object.assign(question, req.body);
+  await question.save();
+
+  res.status(200).json({ question });
+};
+
 const createTestCase = async (req, res) => {
   const question = await Question.findById(req.params.questionId);
 
@@ -138,6 +163,7 @@ module.exports = {
   deleteAssessment,
   createQuestion,
   listQuestions,
+  updateQuestion,
   createTestCase,
   listTestCases,
 };
